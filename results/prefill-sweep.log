@@ -1,0 +1,21 @@
+== base0179
+   259.1 tok/s | pp2048 3865.7 | pp8192 4571.3 | diverged 0/12
+== prefill4096
+   258.1 tok/s | pp2048 4065.8 | pp8192 4853.5 | diverged 0/12
+== prefill8192
+   257.8 tok/s | pp2048 4023.0 | pp8192 4758.6 | diverged 0/12
+== prefillauto
+   256.7 tok/s | pp2048 4042.5 | pp8192 4690.9 | diverged 0/12
+== prefillpipe1
+   256.9 tok/s | pp2048 3867.8 | pp8192 4530.8 | diverged 0/12
+WARNING: release lane did not come back up
+# 3090 prefill sweep (0.1.79, 5 reps per target)
+
+| arm | decode tok/s | pp2048 | pp8192 | diverged of 12 | first diff |
+|---|---:|---:|---:|---:|---:|
+| base0179 | 259.1 | 3865.7 | 4571.3 | 0/12 | - |
+| prefill4096 | 258.1 | 4065.8 | 4853.5 | 0/12 | - |
+| prefill8192 | 257.8 | 4023.0 | 4758.6 | 0/12 | - |
+| prefillauto | 256.7 | 4042.5 | 4690.9 | 0/12 | - |
+| prefillpipe1 | 256.9 | 3867.8 | 4530.8 | 0/12 | - |
+

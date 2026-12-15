@@ -118,8 +118,24 @@ lane at the end. Do not run them while anything else (a vLLM, ollama, or a secon
 
 What it says: spec depth 4 is already past the optimum (6 costs 16 %, 8 costs 23 % at ~50 % acceptance);
 `--mtp-q4 proj` and `--kv fp8` lose; `--spec-min-p 0.50` is slightly worse than 0.35; `--suffix-draft 8` is
-flat; `--lookup-chain 4` is flat and changes 1 of 12 outputs. `--prefill 4096` is the only candidate worth
-confirming — `harness/sweep_prefill.py` is the staged A/B (base vs prefill 4096/8192/auto/pipe1, 5 reps).
+flat; `--lookup-chain 4` is flat and changes 1 of 12 outputs. `--prefill 4096` was the only candidate worth
+confirming (one prefill request per target is noisy), so it got a second run with **5 repeats per target**:
+
+### Prefill chunk confirmation (engine 0.1.79, 5 repeats per target)
+
+`results/prefill-sweep.json` / `.md`. Same lane, base is the shipped `--prefill 2048`:
+
+| arm | decode tok/s | pp2048 median [min, max] | pp8192 median [min, max] | diverged |
+|---|---:|---|---|---:|
+| base (`--prefill 2048`) | **259.1** | 3865.7 [3478, 3903] | 4571.3 [4542, 4592] | 0/12 |
+| `--prefill 4096` | 258.1 | **4065.8** [4028, 4115] | **4853.5** [4844, 4865] | 0/12 |
+| `--prefill 8192` | 257.8 | 4023.0 [3913, 4060] | 4758.6 [4753, 4775] | 0/12 |
+| `--prefill auto` | 256.7 | 4042.5 [4035, 4132] | 4690.9 [4682, 4695] | 0/12 |
+| `--prefill-pipe 1` | 256.9 | 3867.8 [3675, 3876] | 4530.8 [4523, 4544] | 0/12 |
+
+The single-shot +13 % was mostly noise (the base re-measured at 3,866 rather than 3,466). With repeats the gain
+is real but modest: **4096 lifts pp2048 by ~5 % and pp8192 by ~6 %**, with non-overlapping ranges and no
+measurable decode cost (0.4 %). 8192 and auto are also ahead of 2048; `--prefill-pipe 1` does nothing here.
 
 ## Repository layout
 
