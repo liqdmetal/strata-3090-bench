@@ -154,3 +154,11 @@ serving/    example lane config and the working systemd user unit
   the gain is upstream sm_86 work that 0.1.75 did not have.
 - The accuracy rows are for the uncensored (control-vector) build of the pack, not a stock Qwen4.
 - No secrets, tokens, or private endpoints are in this repository.
+
+## Upstream reports from these numbers
+
+- Community benchmark report PR: https://github.com/Niko1221/Strata/pull/9838
+- Prefill-chunk comments: https://github.com/Niko1221/Strata/issues/8429#issuecomment-7722616236 and
+  https://github.com/Niko1221/Strata/issues/9280#issuecomment-7722616659
+- Unknown-argument error-summary issue: https://github.com/Niko1221/Strata/issues/9837
+- systemd/SELinux docs PR: https://github.com/Niko1221/Strata/pull/9839
