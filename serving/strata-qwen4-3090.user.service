@@ -1,0 +1,18 @@
+[Unit]
+Description=Strata lane: Qwen4-35B-A3B GSQ IQ3_XXS on RTX 3090, 262144 ctx (engine 0.1.79)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/lane/strata-upstream/terminal
+Environment=HOME=/home/lane
+Environment=PYTHONPATH=.
+Environment=LD_LIBRARY_PATH=/home/lane/cuda-13.4/lib
+ExecStart=/home/lane/packvenv/bin/python -m serve.server --engine strata --config /home/lane/qwen4-uncensored/strata-3090-gsq-iq3xxs-cache.json --port 18453
+Restart=always
+RestartSec=15
+TimeoutStopSec=45
+KillMode=mixed
+
+[Install]
+WantedBy=default.target

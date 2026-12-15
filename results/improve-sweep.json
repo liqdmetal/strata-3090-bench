@@ -1,0 +1,32 @@
+{
+ "arms": [
+  {
+   "arm": "eng0179",
+   "decode": {
+    "runs": 6,
+    "kept": 6,
+    "median": 259.4,
+    "min": 196.0,
+    "max": 259.6,
+    "prompt_tokens": 55
+   },
+   "prefill": {
+    "pp2048": {
+     "prompt_tokens": 2664,
+     "seconds": 0.74,
+     "tok_per_s": 3615.4
+    },
+    "pp8192": {
+     "prompt_tokens": 10586,
+     "seconds": 2.32,
+     "tok_per_s": 4572.6
+    }
+   },
+   "fidelity": {
+    "diverged": 0,
+    "of": 12,
+    "first": null
+   }
+  }
+ ]
+}
