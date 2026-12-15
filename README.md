@@ -163,3 +163,5 @@ serving/    example lane config and the working systemd user unit
   https://github.com/Niko1221/Strata/issues/9280#issuecomment-7722616659
 - Unknown-argument error-summary issue: https://github.com/Niko1221/Strata/issues/9837
 - systemd/SELinux docs PR: https://github.com/Niko1221/Strata/pull/9839
+
+Work notes (all of the above in one page): https://github.com/liqdmetal/Strata/blob/main/RTX3090-QWEN4-NOTES.md
