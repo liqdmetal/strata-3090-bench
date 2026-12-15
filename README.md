@@ -17,8 +17,8 @@ All numbers below were produced on the same machine with the same harness and ar
 | single-stream decode, steady state | **265.1 tok/s** (264.0–265.4, N=6) | `results/decode-0179-steady.json` |
 | draft acceptance (spec 4, min-p 0.35) | 271 / 545 = **49.7 %** | same |
 | cold-start decode (first sweep after restart) | 259.4 tok/s | `results/improve-sweep.json` |
-| prefill 2k / 8k (5-repeat median, shipped `--prefill 2048`) | 3,866 / 4,571 tok/s | `results/prefill-sweep.json` |
-| prefill 2k / 8k with `--prefill 4096` | **4,066 / 4,854 tok/s** (+5.2 % / +6.2 %) | same |
+| prefill 2k / 8k (5-repeat median, `--prefill 2048` reference) | 3,866 / 4,571 tok/s | `results/prefill-sweep.json` |
+| prefill 2k / 8k with `--prefill 4096` (adopted on the lane) | **4,066 / 4,854 tok/s** (+5.2 % / +6.2 %); re-confirmed 4,102 / 4,854 | same + `results/best-sweep.json` |
 | vs the same box on engine 0.1.75 | 251.6 tok/s → **+5.4 %** | `results/baseline-0175-lever-sweep.md` |
 | VRAM at idle | 15,986 MiB (10,240 expert slots, 11.28 GiB) | — |
 
@@ -141,6 +141,28 @@ confirming (one prefill request per target is noisy), so it got a second run wit
 The single-shot +13 % was mostly noise (the base re-measured at 3,866 rather than 3,466). With repeats the gain
 is real but modest: **4096 lifts pp2048 by ~5 % and pp8192 by ~6 %**, with non-overlapping ranges and no
 measurable decode cost (0.4 %). 8192 and auto are also ahead of 2048; `--prefill-pipe 1` does nothing here.
+
+### Second sweep: expert-cache size, KV type and opt-in flags (engine 0.1.79, 2026-12-15)
+
+`results/best-sweep.json` / `.md`. Base is the lane as it shipped before the change below; every arm changes
+one flag from it. Decode is 6×512 median, prefill 5 repeats per target:
+
+| arm | change | decode tok/s | pp2048 | pp8192 | diverged |
+|---|---|---:|---:|---:|---:|
+| base0179 | — | 258.6 | 3879.0 | 4576.7 | 0/12 |
+| prefill4096 | `--prefill 4096` | 258.2 | **4102.1** | **4853.7** | 0/12 |
+| slots12288 | `--expert-cache 12288` (was `auto` = 10,240) | 257.6 | 3869.2 | 4557.4 | 0/12 |
+| slots14336 | `--expert-cache 14336` | 256.6 | 3846.5 | 2755.7 | 0/12 |
+| kvk8v4 | `--kv k8v4` (was `q4_0`) | 224.0 | 2248.9 | 3636.4 | **1/12** (first diff 6) |
+| kvres | `--kv-resident 20480` | 255.5 | 3834.7 | 4517.4 | 0/12 |
+| headalias | `--prefill-head-alias` | — | — | — | did not start: needs `--short-read 0` |
+| qsaindex | `--native-qsa-indexer` | 258.5 | 3892.9 | 4566.9 | 0/12 |
+
+No arm beats `--prefill 4096` on anything, and no arm lifts decode: `auto` already fills the VRAM that helps
+(12288 slots is flat/slightly down; 14336 squeezes the prefill buffers — 2,756 tok/s at 8k), `--kv k8v4` is
+15 % slower on decode and changes output, `--kv-resident` is flat, `--native-qsa-indexer` is flat, and
+`--prefill-head-alias` needs `--short-read 0`. **`--prefill 4096` was adopted on the live lane** (with weights
+fits: idle VRAM 15,986 MiB unchanged); decode afterwards re-measured 259.0 tok/s (median of 4×512).
 
 ## Repository layout
 

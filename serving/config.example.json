@@ -34,7 +34,7 @@
   "--expert-cache",
   "auto",
   "--prefill",
-  "2048",
+  "4096",
   "--kv",
   "q4_0",
   "--kv-grow",
