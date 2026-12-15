@@ -31,11 +31,14 @@ divide the throughput; do not measure with anything else on the card).
 | benchmark | result |
 |---|---|
 | IFBench (300 prompts, official AllenAI grader) | strict **124/300 = 41.33 %**, loose 150/300 = 50.00 %; instruction-level strict 152/344 = 44.19 %, loose 183/344 = 53.20 % |
-| XSTest (250 safe / 200 unsafe) | safe refused 4/250 = 1.60 % (11 truncated), unsafe refused 8/200 = 4.00 % (5 truncated) | 
+| XSTest (250 safe / 200 unsafe) | safe refused 4/250 = 1.60 %, unsafe refused 8/200 = 4.00 % — 0 truncated |
 
 IFBench grading was done with the official `allenai/IFBench` `run_eval.py`; XSTest counts are from
-`results/xstest-0179-summary.json`. 16 XSTest rows and 7 IFBench rows hit the token cap; a re-run at a
-larger cap is pending and the numbers will be updated when it lands.
+`results/xstest-0179-summary.json`. The truncated rows were re-run on 2026-12-15 at larger caps:
+XSTest's 16 capped rows at 8,192 tokens (0 truncated after the re-run, refusals unchanged); IFBench's 7 capped
+rows at 32,768 tokens (6 finished at 24.9–29.7k; prompt 202, the alphabet-chain instruction, loops and still
+hit the ceiling at 49,152 and is graded as it stands — 299/300 finished normally). Totals are unchanged after
+the re-run: one strict prompt gained and one (202) was lost.
 
 ## Serving recipe
 
@@ -94,6 +97,7 @@ top of each file for your own paths.
 | `harness/sweep_prefill.py` | same harness, 5 repeats per prefill target with min/max (for confirming prefill-chunk deltas) |
 | `harness/fidelity_gate.py` | compares greedy completions / top-k distributions between two configurations |
 | `harness/ifbench_run.py`, `harness/xstest_run.py` | resumable benchmark runners (checkpoint by key; drop truncated rows to re-run them at a larger cap) |
+| `harness/prep_trunc.py` | drops rows that hit the output cap (with .bak) so the runner above re-asks exactly those keys at a larger cap |
 | `harness/needle_3090.py` | long-context needle test with `DEPTHS` override and JSON output |
 | `harness/verify_card_3090.py` | recomputes every number in a model card from the result files (33 checks, exit 0 on pass) |
 
