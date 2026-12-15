@@ -17,7 +17,8 @@ All numbers below were produced on the same machine with the same harness and ar
 | single-stream decode, steady state | **265.1 tok/s** (264.0–265.4, N=6) | `results/decode-0179-steady.json` |
 | draft acceptance (spec 4, min-p 0.35) | 271 / 545 = **49.7 %** | same |
 | cold-start decode (first sweep after restart) | 259.4 tok/s | `results/improve-sweep.json` |
-| prefill 2k / 8k | 3,615 / 4,573 tok/s | same |
+| prefill 2k / 8k (5-repeat median, shipped `--prefill 2048`) | 3,866 / 4,571 tok/s | `results/prefill-sweep.json` |
+| prefill 2k / 8k with `--prefill 4096` | **4,066 / 4,854 tok/s** (+5.2 % / +6.2 %) | same |
 | vs the same box on engine 0.1.75 | 251.6 tok/s → **+5.4 %** | `results/baseline-0175-lever-sweep.md` |
 | VRAM at idle | 15,986 MiB (10,240 expert slots, 11.28 GiB) | — |
 
